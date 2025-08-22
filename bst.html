@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة البحث الثنائية (BST) - نظام إدارة سلسلة التوريد اللوجستي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+            .logo i {
+                margin-left: 10px;
+                color: #e74c3c;
+            }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+            nav a:hover, nav a.active {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+            .hero h1 {
+                font-size: 2.5rem;
+                color: #2c3e50;
+                margin-bottom: 20px;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+                max-width: 800px;
+                margin: 0 auto;
+                color: #555;
+            }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+            .section h2 {
+                color: #2c3e50;
+                border-bottom: 2px solid #4a6491;
+                padding-bottom: 15px;
+                margin-bottom: 25px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .section p {
+                margin-bottom: 20px;
+                font-size: 1.1rem;
+                line-height: 1.8;
+            }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #4a6491;
+            transition: all 0.3s ease;
+        }
+
+            .feature-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .feature-card h3 {
+                color: #2c3e50;
+                margin-bottom: 15px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .code-block {
+            background: #2c3e50;
+            color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px 0;
+            overflow-x: auto;
+            font-family: monospace;
+            line-height: 1.8;
+        }
+
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+            .complexity-table th, .complexity-table td {
+                padding: 15px;
+                text-align: right;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            .complexity-table th {
+                background-color: #4a6491;
+                color: white;
+                font-weight: 500;
+            }
+
+            .complexity-table tr:hover {
+                background-color: #f8f9fa;
+            }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            border-radius: 20px 20px 0 0;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+
+            nav ul {
+                margin-top: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav li {
+                margin: 5px 10px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>نظام التوريد اللوجستي</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">المقدمة</a></li>
+                        <li><a href="bst.html" class="active">شجرة البحث الثنائية</a></li>
+                        <li><a href="avl.html">شجرة AVL</a></li>
+                        <li><a href="heap.html">الكومة</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>شجرة البحث الثنائية (BST)</h1>
+            <p>هيكل البيانات المستخدم لإدارة المنتجات في النظام</p>
+        </div>
+
+        <section class="section">
+            <h2><i class="fas fa-info-circle"></i> ما هي شجرة البحث الثنائية؟</h2>
+            <p>شجرة البحث الثنائية (BST) هي هيكل بيانات شجري حيث كل عقدة تحتوي على مفتاح (قيمة) ومؤشرين لعقدتين أخريين (يسار ويمين)، مع تحقيق الشرط التالي:</p>
+            <ul>
+                <li>جميع المفاتيح في الجزء الأيسر من الشجرة أقل من مفتاح العقدة الجذر</li>
+                <li>جميع المفاتيح في الجزء الأيمن من الشجرة أكبر من مفتاح العقدة الجذر</li>
+                <li>كلا الجزأين الأيسر والأيمن هما أيضًا أشجار بحث ثنائية</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-check-circle"></i> لماذا اخترنا شجرة البحث الثنائية؟</h2>
+            <p>اخترنا استخدام شجرة البحث الثنائية (BST) في قسم إدارة المنتجات للأسباب التالية:</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h3><i class="fas fa-bolt"></i> كفاءة البحث</h3>
+                    <p>توفر شجرة البحث الثنائية وقت بحث يصل إلى O(log n) في الحالة المتوسطة، مقارنة بـ O(n) في المصفوفات والقوائم المرتبطة.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-sort-amount-down"></i> ترتيب تلقائي</h3>
+                    <p>تحافظ BST على ترتيب العناصر تلقائيًا، مما يسهل عملية إجراء التقارير والعمليات التي تتطلب بيانات مرتبة.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-project-diagram"></i> مرونة في العمليات</h3>
+                    <p>توفر BST عمليات إدراج وحذف بكفاءة عالية مع الحفاظ على هيكل الشجرة وترتيب العناصر.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-search"></i> سهولة التطبيق</h3>
+                    <p>تعد BST من هياكل البيانات السهلة نسبيًا في التطبيق مقارنة بهياكل البيانات المتقدمة الأخرى مع تقديم أداء جيد.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-code"></i> هيكل البيانات</h2>
+            <p>في نظامنا، تم استخدام الهيكل التالي لتمثيل المنتجات في شجرة البحث الثنائية:</p>
+
+            <div class="code-block">
+                struct Product {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int id;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;string name;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;double price;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int quantity;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;Product* left;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;Product* right;<br>
+                };
+            </div>
+
+            <p>حيث:</p>
+            <ul>
+                <li><strong>id</strong>: المعرف الفريد للمنتج (يستخدم كمفتاح للبحث)</li>
+                <li><strong>name</strong>: اسم المنتج</li>
+                <li><strong>price</strong>: سعر المنتج</li>
+                <li><strong>quantity</strong>: الكمية المتاحة من المنتج</li>
+                <li><strong>left</strong>: مؤشر إلى العقدة الابنة اليسرى</li>
+                <li><strong>right</strong>: مؤشر إلى العقدة الابنة اليمنى</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-cogs"></i> العمليات المتاحة</h2>
+            <p>يوفر قسم إدارة المنتجات المعتمد على BST العمليات التالية:</p>
+
+            <table class="complexity-table">
+                <thead>
+                    <tr>
+                        <th>العملية</th>
+                        <th>الوظيفة</th>
+                        <th>التعقيد الزمني</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>إضافة منتج</td>
+                        <td>إدراج منتج جديد في الشجرة</td>
+                        <td>O(log n) متوسط - O(n) أسوأ حالة</td>
+                    </tr>
+                    <tr>
+                        <td>بحث عن منتج</td>
+                        <td>البحث عن منتج باستخدام المعرف</td>
+                        <td>O(log n) متوسط - O(n) أسوأ حالة</td>
+                    </tr>
+                    <tr>
+                        <td>حذف منتج</td>
+                        <td>حذف منتج من الشجرة</td>
+                        <td>O(log n) متوسط - O(n) أسوأ حالة</td>
+                    </tr>
+                    <tr>
+                        <td>عرض المنتجات</td>
+                        <td>عرض جميع المنتجات مرتبة حسب المعرف</td>
+                        <td>O(n)</td>
+                    </tr>
+                    <tr>
+                        <td>تحديث المنتج</td>
+                        <td>تحديث سعر أو كمية منتج موجود</td>
+                        <td>O(log n) متوسط - O(n) أسوأ حالة</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-exclamation-circle"></i> المميزات والعيوب</h2>
+
+            <h3>المميزات:</h3>
+            <ul>
+                <li>كفاءة عالية في البحث والإدراج والحذف في الحالة المتوسطة (O(log n))</li>
+                <li>الاحتفاظ بالبيانات مرتبة تلقائيًا</li>
+                <li>سهولة البحث عن النطاقات (مثلاً: البحث عن جميع المنتجات بين سعرين محددين)</li>
+                <li>مرنة وسهلة التطبيق نسبيًا</li>
+            </ul>
+
+            <h3>العيوب:</h3>
+            <ul>
+                <li>الأداء يتراجع إلى O(n) في أسوأ الحالات (عندما تكون الشجرة غير متوازنة)</li>
+                <li>لا تضمن أداءً ثابتًا في جميع الحالات</li>
+                <li>تتطلب ذاكرة إضافية لتخزين المؤشرات</li>
+            </ul>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© 2023 نظام إدارة سلسلة التوريد اللوجستي - مشروع خوارزميات 2</p>
+            <p>الطالب: ثامر علي المحمد | المشرفة: رؤى</p>
+        </div>
+    </footer>
+</body>
+</html>

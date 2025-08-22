@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة AVL - نظام إدارة سلسلة التوريد اللوجستي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+            .logo i {
+                margin-left: 10px;
+                color: #e74c3c;
+            }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+            nav a:hover, nav a.active {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+            .hero h1 {
+                font-size: 2.5rem;
+                color: #2c3e50;
+                margin-bottom: 20px;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+                max-width: 800px;
+                margin: 0 auto;
+                color: #555;
+            }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+            .section h2 {
+                color: #2c3e50;
+                border-bottom: 2px solid #4a6491;
+                padding-bottom: 15px;
+                margin-bottom: 25px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .section p {
+                margin-bottom: 20px;
+                font-size: 1.1rem;
+                line-height: 1.8;
+            }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #4a6491;
+            transition: all 0.3s ease;
+        }
+
+            .feature-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .feature-card h3 {
+                color: #2c3e50;
+                margin-bottom: 15px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .code-block {
+            background: #2c3e50;
+            color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px 0;
+            overflow-x: auto;
+            font-family: monospace;
+            line-height: 1.8;
+        }
+
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+            .complexity-table th, .complexity-table td {
+                padding: 15px;
+                text-align: right;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            .complexity-table th {
+                background-color: #4a6491;
+                color: white;
+                font-weight: 500;
+            }
+
+            .complexity-table tr:hover {
+                background-color: #f8f9fa;
+            }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            border-radius: 20px 20px 0 0;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+
+            nav ul {
+                margin-top: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav li {
+                margin: 5px 10px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>نظام التوريد اللوجستي</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">المقدمة</a></li>
+                        <li><a href="bst.html">شجرة البحث الثنائية</a></li>
+                        <li><a href="avl.html" class="active">شجرة AVL</a></li>
+                        <li><a href="heap.html">الكومة</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>شجرة AVL</h1>
+            <p>هيكل البيانات المستخدم لإدارة الشحنات في النظام</p>
+        </div>
+
+        <section class="section">
+            <h2><i class="fas fa-info-circle"></i> ما هي شجرة AVL؟</h2>
+            <p>شجرة AVL هي شجرة بحث ثنائية ذاتية الموازنة، سميت باسم مبتكريها Adelson-Velsky and Landis. وهي أول شجرة بيانات متوازنة يتم اختراعها.</p>
+
+            <p>في شجرة AVL، يختلف ارتفاع الجزأين الأيسر والأيمن لأي عقدة بمقدار 1 على الأكثر. يتم الحفاظ على هذا التوازن من خلال عمليات التدوير (Rotation) التي يتم تنفيذها عند إدراج أو حذف العقد.</p>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-check-circle"></i> لماذا اخترنا شجرة AVL؟</h2>
+            <p>اخترنا استخدام شجرة AVL في قسم إدارة الشحنات للأسباب التالية:</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h3><i class="fas fa-balance-scale"></i> أداء مضمون</h3>
+                    <p>تضمن شجرة AVL أداءً ثابتًا حتى في أسوأ الحالات بفضل خاصية التوازن، مما يجعلها مناسبة للتطبيقات الحساسة للأداء.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-tachometer-alt"></i> كفاءة عالية</h3>
+                    <p>جميع عمليات البحث والإدراج والحذف تستغرق وقت O(log n) حتى في أسوأ الحالات، مما يضمن استجابة سريعة.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-server"></i> مناسبة للبيانات الكبيرة</h3>
+                    <p>بفضل الأداء المضمون، تعمل شجرة AVL بكفاءة حتى مع زيادة حجم البيانات بشكل كبير.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-cubes"></i> توازن تلقائي</h3>
+                    <p>تقوم شجرة AVL تلقائيًا بإعادة توازن نفسها بعد كل عملية إدراج أو حذف، مما يلغي الحاجة إلى إعادة التوازن يدويًا.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-code"></i> هيكل البيانات</h2>
+            <p>في نظامنا، تم استخدام الهيكل التالي لتمثيل الشحنات في شجرة AVL:</p>
+
+            <div class="code-block">
+                struct Shipment {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int id;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;string destination;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;double cost;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;string deliveryDate;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int* productIDs;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int* productQuantities;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int productCount;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int height;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;Shipment* left;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;Shipment* right;<br>
+                };
+            </div>
+
+            <p>حيث:</p>
+            <ul>
+                <li><strong>id</strong>: المعرف الفريد للشحنة (يستخدم كمفتاح للبحث)</li>
+                <li><strong>destination</strong>: وجهة الشحنة</li>
+                <li><strong>cost</strong>: تكلفة الشحنة</li>
+                <li><strong>deliveryDate</strong>: تاريخ التسليم المتوقع</li>
+                <li><strong>productIDs</strong>: مصفوفة تحتوي على معرفات المنتجات في الشحنة</li>
+                <li><strong>productQuantities</strong>: مصفوفة تحتوي على كميات المنتجات في الشحنة</li>
+                <li><strong>productCount</strong>: عدد المنتجات في الشحنة</li>
+                <li><strong>height</strong>: ارتفاع العقدة في الشجرة (يستخدم للحفاظ على التوازن)</li>
+                <li><strong>left</strong>: مؤشر إلى العقدة الابنة اليسرى</li>
+                <li><strong>right</strong>: مؤشر إلى العقدة الابنة اليمنى</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-cogs"></i> العمليات المتاحة</h2>
+            <p>يوفر قسم إدارة الشحنات المعتمد على AVL العمليات التالية:</p>
+
+            <table class="complexity-table">
+                <thead>
+                    <tr>
+                        <th>العملية</th>
+                        <th>الوظيفة</th>
+                        <th>التعقيد الزمني</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>إضافة شحنة</td>
+                        <td>إدراج شحنة جديدة في الشجرة مع الحفاظ على التوازن</td>
+                        <td>O(log n)</td>
+                    </tr>
+                    <tr>
+                        <td>بحث عن شحنة</td>
+                        <td>البحث عن شحنة باستخدام المعرف</td>
+                        <td>O(log n)</td>
+                    </tr>
+                    <tr>
+                        <td>حذف شحنة</td>
+                        <td>حذف شحنة من الشجرة مع الحفاظ على التوازن</td>
+                        <td>O(log n)</td>
+                    </tr>
+                    <tr>
+                        <td>عرض الشحنات</td>
+                        <td>عرض جميع الشحنات مرتبة حسب المعرف</td>
+                        <td>O(n)</td>
+                    </tr>
+                    <tr>
+                        <td>تحديث الشحنة</td>
+                        <td>تحديث معلومات الشحنة (مثل تاريخ التسليم)</td>
+                        <td>O(log n)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-sync-alt"></i> عمليات التدوير (Rotations)</h2>
+            <p>لحفاظ على توازن شجرة AVL، يتم استخدام أربعة أنواع من عمليات التدوير:</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h3><i class="fas fa-redo"></i> التدوير الأيسر (Left Rotation)</h3>
+                    <p>يستخدم عندما يصبح الفرع الأيمن للعقدة أطول من الفرع الأيسر بمقدار أكثر من 1.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-undo"></i> التدوير الأيمن (Right Rotation)</h3>
+                    <p>يستخدم عندما يصبح الفرع الأيسر للعقدة أطول من الفرع الأيمن بمقدار أكثر من 1.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-exchange-alt"></i> التدوير الأيسر-الأيمن (Left-Right Rotation)</h3>
+                    <p>يستخدم عندما يصبح الفرع الأيسر للعقدة أطول من الفرع الأيمن، ولكن ابنه الأيمن أطول من ابنه الأيسر.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-exchange-alt"></i> التدوير الأيمن-الأيسر (Right-Left Rotation)</h3>
+                    <p>يستخدم عندما يصبح الفرع الأيمن للعقدة أطول من الفرع الأيسر، ولكن ابنه الأيسر أطول من ابنه الأيمن.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-exclamation-circle"></i> المميزات والعيوب</h2>
+
+            <h3>المميزات:</h3>
+            <ul>
+                <li>أداء مضمون O(log n) لجميع العمليات حتى في أسوأ الحالات</li>
+                <li>مناسبة للتطبيقات التي تتطلب استجابة سريعة ومضمونة</li>
+                <li>تلقائية التوازن دون الحاجة لتدخل خارجي</li>
+                <li>كفاءة في البحث عن النطاقات</li>
+            </ul>
+
+            <h3>العيوب:</h3>
+            <ul>
+                <li>تستهلك ذاكرة أكبر من BST العادية بسبب تخزين معلومات الارتفاع</li>
+                <li>عمليات الإدراج والحذف أكثر تعقيدًا بسبب الحاجة إلى إعادة التوازن</li>
+                <li>قد تتطلب عمليات تدوير متعددة بعد كل إدراج أو حذف</li>
+            </ul>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© 2023 نظام إدارة سلسلة التوريد اللوجستي - مشروع خوارزميات 2</p>
+            <p>الطالب: ثامر علي المحمد | المشرفة: رؤى</p>
+        </div>
+    </footer>
+</body>
+</html>

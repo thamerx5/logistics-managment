@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكومة (Heap) - نظام إدارة سلسلة التوريد اللوجستي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+            .logo i {
+                margin-left: 10px;
+                color: #e74c3c;
+            }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+            nav a:hover, nav a.active {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+            .hero h1 {
+                font-size: 2.5rem;
+                color: #2c3e50;
+                margin-bottom: 20px;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+                max-width: 800px;
+                margin: 0 auto;
+                color: #555;
+            }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+            .section h2 {
+                color: #2c3e50;
+                border-bottom: 2px solid #4a6491;
+                padding-bottom: 15px;
+                margin-bottom: 25px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .section p {
+                margin-bottom: 20px;
+                font-size: 1.1rem;
+                line-height: 1.8;
+            }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #4a6491;
+            transition: all 0.3s ease;
+        }
+
+            .feature-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .feature-card h3 {
+                color: #2c3e50;
+                margin-bottom: 15px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .code-block {
+            background: #2c3e50;
+            color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px 0;
+            overflow-x: auto;
+            font-family: monospace;
+            line-height: 1.8;
+        }
+
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+            .complexity-table th, .complexity-table td {
+                padding: 15px;
+                text-align: right;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            .complexity-table th {
+                background-color: #4a6491;
+                color: white;
+                font-weight: 500;
+            }
+
+            .complexity-table tr:hover {
+                background-color: #f8f9fa;
+            }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            border-radius: 20px 20px 0 0;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+
+            nav ul {
+                margin-top: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav li {
+                margin: 5px 10px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>نظام التوريد اللوجستي</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">المقدمة</a></li>
+                        <li><a href="bst.html">شجرة البحث الثنائية</a></li>
+                        <li><a href="avl.html">شجرة AVL</a></li>
+                        <li><a href="heap.html" class="active">الكومة</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>الكومة (Heap)</h1>
+            <p>هيكل البيانات المستخدم لإدارة الطلبات حسب الأولوية في النظام</p>
+        </div>
+
+        <section class="section">
+            <h2><i class="fas fa-info-circle"></i> ما هي الكومة؟</h2>
+            <p>الكومة (Heap) هي هيكل بيانات شجري خاص يستخدم لتمثيل مجموعة من العناصر مع تحديد أولوية لكل عنصر. في كومة التصغير (Min-Heap)، يكون مفتاح العقدة الجذر هو الأصغر بين جميع المفاتيح، وتنطبق هذه الخاصية بشكل متكرر على جميع العقد.</p>
+
+            <p>في نظامنا، نستخدم كومة تصغير حيث تكون الأولوية الأعلى (مثل URGENT) لها قيمة عددية أقل، مما يضمن معالجتها أولاً.</p>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-check-circle"></i> لماذا اخترنا الكومة؟</h2>
+            <p>اخترنا استخدام الكومة في قسم إدارة الطلبات للأسباب التالية:</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h3><i class="fas fa-sort-amount-down"></i> إدارة الأولويات</h3>
+                    <p>الكومة مثالية لإدارة العناصر حسب الأولوية، حيث يمكن دائمًا الوصول إلى العنصر ذو الأولوية الأعلى في وقت ثابت.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-bolt"></i> كفاءة عالية</h3>
+                    <p>عمليات الإدراج واستخراج العنصر ذو الأولوية القصوى تتم في وقت O(log n)، مما يضمن أداءً عاليًا حتى مع عدد كبير من الطلبات.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-tasks"></i> مناسبة للجدولة</h3>
+                    <p>تستخدم الكومة على نطاق واسع في خوارزميات جدولة المهام حيث تحتاج إلى معالجة المهام حسب أولويتها.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-layer-group"></i> تنفيذ بسيط</h3>
+                    <p>يمكن تنفيذ الكومة باستخدام مصفوفة، مما يجعلها فعالة من حيث المساحة وسهلة التطبيق.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-code"></i> هيكل البيانات</h2>
+            <p>في نظامنا، تم استخدام الهيكل التالي لتمثيل الطلبات في الكومة:</p>
+
+            <div class="code-block">
+                enum Priority { URGENT, HIGH, NORMAL, LOW };<br><br>
+                struct Order {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int id;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;string customer;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;Priority priority;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int* shipmentIDs;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;int shipmentCount;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;bool active;<br>
+                };
+            </div>
+
+            <p>حيث:</p>
+            <ul>
+                <li><strong>id</strong>: المعرف الفريد للطلب</li>
+                <li><strong>customer</strong>: اسم الزبون</li>
+                <li><strong>priority</strong>: أولوية الطلب (عاجل، عالي، عادي، منخفض)</li>
+                <li><strong>shipmentIDs</strong>: مصفوفة تحتوي على معرفات الشحنات المرتبطة بالطلب</li>
+                <li><strong>shipmentCount</strong>: عدد الشحنات في الطلب</li>
+                <li><strong>active</strong>: حالة الطلب (نشط أو ملغى)</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-cogs"></i> العمليات المتاحة</h2>
+            <p>يوفر قسم إدارة الطلبات المعتمد على الكومة العمليات التالية:</p>
+
+            <table class="complexity-table">
+                <thead>
+                    <tr>
+                        <th>العملية</th>
+                        <th>الوظيفة</th>
+                        <th>التعقيد الزمني</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>إضافة طلب</td>
+                        <td>إدراج طلب جديد في الكومة حسب الأولوية</td>
+                        <td>O(log n)</td>
+                    </tr>
+                    <tr>
+                        <td>معالجة الطلب التالي</td>
+                        <td>استخراج الطلب ذو الأولوية القصوى للمعالجة</td>
+                        <td>O(log n)</td>
+                    </tr>
+                    <tr>
+                        <td>عرض الطلب التالي</td>
+                        <td>عرض الطلب ذو الأولوية القصوى دون استخراجه</td>
+                        <td>O(1)</td>
+                    </tr>
+                    <tr>
+                        <td>بحث عن طلب</td>
+                        <td>البحث عن طلب معين في الكومة</td>
+                        <td>O(n)</td>
+                    </tr>
+                    <tr>
+                        <td>تحديث أولوية طلب</td>
+                        <td>تغيير أولوية طلب موجود وإعادة ترتيب الكومة</td>
+                        <td>O(log n)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-layer-group"></i> أنواع الكومات</h2>
+            <p>هناك نوعان رئيسيان من الكومات:</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h3><i class="fas fa-arrow-up"></i> كومة التصغير (Min-Heap)</h3>
+                    <p>يكون فيها العنصر الأصغر في الأعلى. نستخدم هذا النوع في نظامنا حيث أن الأولوية URGENT لها قيمة عددية أقل.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-arrow-down"></i> كومة التكبير (Max-Heap)</h3>
+                    <p>يكون فيها العنصر الأكبر في الأعلى. مناسبة عندما تكون الأولوية الأعلى لها قيمة عددية أكبر.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2><i class="fas fa-exclamation-circle"></i> المميزات والعيوب</h2>
+
+            <h3>المميزات:</h3>
+            <ul>
+                <li>كفاءة عالية في إدارة الأولويات (O(1) للوصول للعنصر ذو الأولوية القصوى)</li>
+                <li>عمليات الإدراج والاستخراج بكفاءة O(log n)</li>
+                <li>تنفيذ بسيط باستخدام مصفوفة</li>
+                <li>لا تحتاج إلى مساحة إضافية للمؤشرات كما في الأشجار</li>
+            </ul>
+
+            <h3>العيوب:</h3>
+            <ul>
+                <li>البحث عن عنصر معين غير فعال (O(n))</li>
+                <li>لا تدعم البحث عن النطاقات بكفاءة</li>
+                <li>غير مناسبة للعمليات التي تتطلب الوصول العشوائي للعناصر</li>
+            </ul>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© 2023 نظام إدارة سلسلة التوريد اللوجستي - مشروع خوارزميات 2</p>
+            <p>الطالب: ثامر علي المحمد | المشرفة: رؤى</p>
+        </div>
+    </footer>
+</body>
+</html>
